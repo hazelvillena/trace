@@ -1,0 +1,19 @@
+{
+  "id": "01JDQ9A0B1C2D3E4F5G6H7J8K9",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-28T09:12:00Z",
+  "timezone": "America/New_York",
+  "status": "ready",
+  "source": { "kind": "agent", "id": "claude" },
+  "transcript": { "text": "You mentioned the casing three times this week; the latest idea is a softer back curve.", "language": "en" },
+  "title": "Casing keeps coming back",
+  "summary": "Three casing thoughts this week, the latest about a softer back curve.",
+  "kind": "note",
+  "topics": ["charm-casing"],
+  "mood": { "valence": 0.2, "energy": 0.4, "label": "curious" },
+  "timeOfDay": "morning",
+  "derived": {
+    "title": { "processor": "user", "version": "1", "at": "2026-11-28T09:15:00Z" }
+  },
+  "visibility": "private"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "01JDQ8F3K2M4N6P8R0S2T4V6W8",
+  "schemaVersion": 2,
+  "createdAt": "2026-11-27T14:05:12Z",
+  "timezone": "America/New_York",
+  "status": "ready",
+  "source": {
+    "kind": "device",
+    "id": "dev_b81f3fd76000"
+  },
+  "audio": {
+    "path": "01JDQ8F3K2M4N6P8R0S2T4V6W8.opus",
+    "durationMs": 8400,
+    "format": "opus"
+  },
+  "transcript": {
+    "text": "What if the pet breathes slower at night, like it's matching you, and the glow drifts to wherever you tilt it?",
+    "language": "en"
+  },
+  "title": "The pet breathes with you",
+  "summary": "The pet slows its breathing at night and its glow follows the tilt of the board.",
+  "kind": "idea",
+  "topics": [
+    "pet-motion",
+    "time-of-day"
+  ],
+  "todos": [
+    {
+      "text": "Try slower breathing after 9pm in the browser prototype",
+      "done": false
+    }
+  ],
+  "mood": {
+    "valence": 0.6,
+    "energy": 0.7,
+    "label": "excited"
+  },
+  "timeOfDay": "morning",
+  "motion": "walking",
+  "placeId": "cell:dr5ru7",
+  "encounterIds": [
+    "01JDQ8E0K1M2N3P4Q5R6S7T8V9"
+  ],
+  "themeIds": [
+    "01JDQ7Z0A1B2C3D4E5F6G7H8J9"
+  ],
+  "links": [
+    {
+      "to": "01JDQ8G5A7B9C1D3E5F7G9H1J3",
+      "type": "topic",
+      "weight": 0.72
+    }
+  ],
+  "derived": {
+    "transcript": {
+      "processor": "stt:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:20Z"
+    },
+    "title": {
+      "processor": "llm:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:22Z"
+    },
+    "summary": {
+      "processor": "llm:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:22Z"
+    },
+    "kind": {
+      "processor": "llm:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:22Z"
+    },
+    "topics": {
+      "processor": "llm:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:22Z"
+    },
+    "todos": {
+      "processor": "llm:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:22Z"
+    },
+    "mood": {
+      "processor": "llm:example",
+      "version": "1",
+      "at": "2026-11-27T14:05:22Z"
+    },
+    "placeId": {
+      "processor": "phone:places",
+      "version": "1",
+      "at": "2026-11-27T14:30:00Z"
+    },
+    "themeIds": {
+      "processor": "vault:themes",
+      "version": "1",
+      "at": "2026-11-27T14:30:01Z"
+    },
+    "links": {
+      "processor": "vault:links",
+      "version": "1",
+      "at": "2026-11-27T14:30:01Z"
+    }
+  },
+  "visibility": "private"
+}

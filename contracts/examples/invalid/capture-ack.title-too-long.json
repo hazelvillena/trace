@@ -1,0 +1,12 @@
+{
+  "id": "01JDQ8F3K2M4N6P8R0S2T4V6W8",
+  "schemaVersion": 1,
+  "status": "ready",
+  "kind": "idea",
+  "mood": {
+    "valence": 0.6,
+    "energy": 0.7,
+    "label": "excited"
+  },
+  "title": "A title far too long for the round screen"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "01JDQ8G5A7B9C1D3E5F7G9H1J3",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-27T22:40:00Z",
+  "timezone": "America/New_York",
+  "status": "captured",
+  "source": { "kind": "device", "id": "dev_b81f3fd76000" },
+  "audio": { "path": "01JDQ8G5A7B9C1D3E5F7G9H1J3.wav", "durationMs": 3100, "format": "wav" },
+  "timeOfDay": "evening",
+  "visibility": "private"
+}

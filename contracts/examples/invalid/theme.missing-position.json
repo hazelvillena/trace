@@ -1,0 +1,13 @@
+{
+  "id": "01JDQ7Z0A1B2C3D4E5F6G7H8J9",
+  "schemaVersion": 1,
+  "label": "The pet's body",
+  "count": 14,
+  "firstSeen": "2026-11-20T10:00:00Z",
+  "lastSeen": "2026-11-27T14:05:12Z",
+  "derived": {
+    "processor": "vault:themes",
+    "version": "1",
+    "at": "2026-11-27T14:30:01Z"
+  }
+}

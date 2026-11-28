@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trace.invalid/schemas/common.schema.json",
+  "title": "Common",
+  "description": "Shared building blocks. Records reference these; never copy them.",
+  "$defs": {
+    "ulid": {
+      "title": "Ulid",
+      "description": "Time-sortable id, can be made offline (also on the device).",
+      "type": "string",
+      "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "timestamp": {
+      "title": "Timestamp",
+      "description": "ISO 8601 in UTC.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "timezone": {
+      "title": "Timezone",
+      "description": "IANA zone where it happened, e.g. America/New_York.",
+      "type": "string",
+      "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$"
+    },
+    "slug": {
+      "title": "Slug",
+      "description": "Lowercase words joined by hyphens, e.g. charm-casing.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "thoughtKind": {
+      "title": "ThoughtKind",
+      "description": "Fixed set. Adding a kind needs an ADR (0004).",
+      "enum": ["idea", "todo", "question", "feeling", "memory", "note"]
+    },
+    "timeOfDay": {
+      "title": "TimeOfDay",
+      "enum": ["morning", "afternoon", "evening", "night"]
+    },
+    "motion": {
+      "title": "Motion",
+      "description": "What the motion sensor saw while capturing.",
+      "enum": ["still", "walking", "moving"]
+    },
+    "mood": {
+      "title": "Mood",
+      "description": "Drives colour on the map and the pet's behaviour.",
+      "type": "object",
+      "required": ["valence", "energy", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "valence": { "type": "number", "minimum": -1, "maximum": 1 },
+        "energy": { "type": "number", "minimum": 0, "maximum": 1 },
+        "label": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "provenance": {
+      "title": "Provenance",
+      "description": "Who produced a derived value. processor is 'user' for manual edits, which reprocessing never overwrites.",
+      "type": "object",
+      "required": ["processor", "version", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "processor": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "audioFormat": {
+      "title": "AudioFormat",
+      "enum": ["opus", "wav"]
+    },
+    "linkType": {
+      "title": "LinkType",
+      "description": "Each type has its own thread colour on the map.",
+      "enum": ["topic", "time", "place", "encounter", "followup", "mention"]
+    },
+    "link": {
+      "title": "Link",
+      "type": "object",
+      "required": ["to", "type", "weight"],
+      "additionalProperties": false,
+      "properties": {
+        "to": { "$ref": "#/$defs/ulid" },
+        "type": { "$ref": "#/$defs/linkType" },
+        "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "placeId": {
+      "title": "PlaceId",
+      "description": "A coarse grid cell. The cell system is chosen in Stage E (ADR 0007).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+:[A-Za-z0-9]+$",
+      "maxLength": 32
+    },
+    "rascalId": {
+      "title": "RascalId",
+      "description": "A Rascal's public id, resolved in the app (never the rotating Bluetooth id).",
+      "type": "string",
+      "pattern": "^rs_[a-z0-9]{8,24}$"
+    },
+    "point": {
+      "title": "Point",
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "shortTitle": {
+      "title": "ShortTitle",
+      "description": "Fits the pet's round screen.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    }
+  }
+}

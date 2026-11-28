@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trace.invalid/schemas/encounter.schema.json",
+  "title": "Encounter",
+  "description": "Meeting a friend's Rascal in person. Games, if any, build on this later.",
+  "type": "object",
+  "required": ["id", "schemaVersion", "at", "rascalId"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "schemaVersion": { "const": 1 },
+    "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "rascalId": { "$ref": "common.schema.json#/$defs/rascalId" },
+    "placeId": { "$ref": "common.schema.json#/$defs/placeId" }
+  }
+}

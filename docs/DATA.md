@@ -1,6 +1,6 @@
 # Data model
 
-The shapes of the data that move between parts. This page explains them; the JSON Schemas in `contracts/` are the source of truth once they exist. Change the schema first, then this page.
+The shapes of the data that move between parts. This page explains them; the JSON Schemas in [`contracts/schemas`](../contracts/schemas) are the source of truth, with examples in [`contracts/examples`](../contracts/examples). Change the schema first, then this page.
 
 ## The flow
 
@@ -9,16 +9,16 @@ pet ──Capture──▶ inbox ──▶ Thought ──▶ vault (app)
  ▲                 │                    ├─ Theme
  └──CaptureAck─────┘                    ├─ Link
  ▲                                      ├─ Place      (from the phone)
- └──Digest (recent thoughts, mood)──────└─ Encounter  (from nearby Charmers)
+ └──Digest (recent thoughts, mood)──────└─ Encounter  (from nearby Rascals)
 ```
 
 ## Rules for every record
 
 - `id`: a ULID (sorts by time, can be made offline, on the device).
-- `schemaVersion`: an integer. Readers accept older versions.
+- `schemaVersion`: an integer, currently `1` for every record. Readers accept older versions.
 - Times are ISO 8601 in UTC, with the capture's `timezone` kept next to them.
-- **Raw never changes.** Audio, transcript and what the device measured are written once.
-- **Derived fields carry provenance.** Anything the AI produced records `processor`, `version` and `at`, so it can be redone.
+- **Raw never changes.** Audio, typed text and what the device measured are written once. A transcript made from audio is derived: it carries provenance and can be redone.
+- **Derived fields carry provenance.** Anything a processor produced records `processor`, `version` and `at`, so it can be redone. Manual edits use `processor: user` and are never overwritten.
 
 ## Capture (pet → inbox)
 
@@ -28,16 +28,16 @@ Only what the device actually knows. No location, no meaning.
 |---|---|---|
 | `id` | ULID | made on the device |
 | `schemaVersion` | int | |
-| `deviceId` | string | stable per board |
+| `deviceId` | string | `dev_` + lowercase id, stable per board |
 | `firmware` | string | version |
 | `capturedAt` | time | from the board's clock |
 | `timezone` | string | set when the board is paired |
 | `durationMs` | int | |
 | `trigger` | enum | `tap` · `hold` · `gesture` |
 | `motion` | enum | `still` · `walking` · `moving` |
-| `nearby` | string[] | anonymous IDs of Charmers seen over Bluetooth |
+| `nearby` | string[] | anonymous IDs of Rascals seen over Bluetooth |
 | `battery` | number | 0–1 |
-| `audio` | binary | Opus, sent in chunks |
+| `audio` | {format, sampleRateHz, channels, bytes} | describes the audio bytes, which travel next to the record (Opus or WAV) |
 
 ## CaptureAck (inbox → pet)
 
@@ -57,9 +57,10 @@ Only what the device actually knows. No location, no meaning.
 | | `status` | enum | `captured` · `processing` · `ready` · `failed` |
 | Source | `source.kind` | enum | `device` · `app` · `agent` · `import` |
 | | `source.id` | string | device id or agent name |
-| Raw | `audio` | {path, durationMs} | optional for typed or agent thoughts |
-| | `transcript` | {text, language} | |
-| Meaning | `title` | string | short |
+| Raw | `audio` | {path, durationMs, format} | file name next to the Markdown file; required when the source is a device |
+| | `transcript` | {text, language} | from audio (derived), or the typed or agent text itself (raw) |
+| Meaning | `title` | string | ≤ 80 characters |
+| | `shortTitle` | string | ≤ 24 characters, for Rascal's screen and the Digest |
 | | `summary` | string | one or two sentences |
 | | `kind` | enum | `idea` · `todo` · `question` · `feeling` · `memory` · `note` |
 | | `topics` | slug[] | open tags, lowercase, e.g. `charm-casing` |
@@ -73,6 +74,8 @@ Only what the device actually knows. No location, no meaning.
 | | `links` | Link[] | |
 | Provenance | `derived` | {field: {processor, version, at}} | |
 | Privacy | `visibility` | enum | `private` (default) · `shareable` |
+
+A `ready` thought must have `transcript`, `title`, `summary`, `kind` and `mood`.
 
 **Mood:** `valence` (−1 to 1), `energy` (0 to 1), `label` (one word). Drives colour on the map and the pet's behaviour.
 
@@ -98,11 +101,11 @@ Each link type has its own thread colour on the map.
 
 ## Place (world)
 
-`id` (a coarse grid cell), `firstVisit`, `visits`, `name` (optional, given by you). Fine tiles for the world map stay on the phone. See ADR 0007.
+`id` (a coarse grid cell, `<system>:<cell>`, e.g. `cell:dr5ru7`), `firstVisit`, `visits`, `name` (optional, given by you). Fine tiles for the world map stay on the phone. See ADR 0007.
 
 ## Encounter (world)
 
-`id`, `at`, `charmerId` (a friend's public id), `placeId`. Games, if any, build on top of this later.
+`id`, `at`, `rascalId` (a friend's Rascal's public id, `rs_...`, never the rotating Bluetooth id), `placeId`. Games, if any, build on top of this later.
 
 ## Digest (app → pet)
 

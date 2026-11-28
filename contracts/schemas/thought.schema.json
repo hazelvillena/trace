@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trace.invalid/schemas/thought.schema.json",
+  "title": "Thought",
+  "description": "The unit in the vault. Raw fields are written once; fields listed in derived were produced by a processor and can be redone (ADR 0002).",
+  "type": "object",
+  "required": [
+    "id",
+    "schemaVersion",
+    "createdAt",
+    "timezone",
+    "status",
+    "source",
+    "timeOfDay",
+    "visibility"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/ulid"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "timezone": {
+      "$ref": "common.schema.json#/$defs/timezone"
+    },
+    "status": {
+      "title": "ThoughtStatus",
+      "enum": [
+        "captured",
+        "processing",
+        "ready",
+        "failed"
+      ]
+    },
+    "source": {
+      "title": "ThoughtSource",
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "title": "SourceKind",
+          "enum": [
+            "device",
+            "app",
+            "agent",
+            "import"
+          ]
+        },
+        "id": {
+          "description": "Device id, app install, agent name or importer.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "audio": {
+      "title": "ThoughtAudio",
+      "description": "Raw. Absent for typed or agent thoughts.",
+      "type": "object",
+      "required": [
+        "path",
+        "durationMs",
+        "format"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "File name next to the thought's Markdown file.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "format": {
+          "$ref": "common.schema.json#/$defs/audioFormat"
+        }
+      }
+    },
+    "transcript": {
+      "title": "Transcript",
+      "description": "Speech to text when there is audio (derived, redoable); the raw text itself for typed or agent thoughts.",
+      "type": "object",
+      "required": [
+        "text",
+        "language"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "description": "BCP 47, e.g. en or en-US.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "shortTitle": {
+      "description": "For Rascal's round screen and the Digest.",
+      "$ref": "common.schema.json#/$defs/shortTitle"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "kind": {
+      "$ref": "common.schema.json#/$defs/thoughtKind"
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/slug"
+      },
+      "uniqueItems": true,
+      "maxItems": 12
+    },
+    "todos": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "title": "Todo",
+        "type": "object",
+        "required": [
+          "text",
+          "done"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "mood": {
+      "$ref": "common.schema.json#/$defs/mood"
+    },
+    "timeOfDay": {
+      "$ref": "common.schema.json#/$defs/timeOfDay"
+    },
+    "motion": {
+      "$ref": "common.schema.json#/$defs/motion"
+    },
+    "placeId": {
+      "$ref": "common.schema.json#/$defs/placeId"
+    },
+    "encounterIds": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ulid"
+      },
+      "uniqueItems": true
+    },
+    "themeIds": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ulid"
+      },
+      "uniqueItems": true
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/link"
+      }
+    },
+    "derived": {
+      "title": "ThoughtDerived",
+      "description": "Provenance for every field a processor produced.",
+      "type": "object",
+      "propertyNames": {
+        "title": "DerivedField",
+        "enum": [
+          "transcript",
+          "title",
+          "shortTitle",
+          "summary",
+          "kind",
+          "topics",
+          "todos",
+          "mood",
+          "placeId",
+          "themeIds",
+          "links"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/provenance"
+      }
+    },
+    "visibility": {
+      "title": "Visibility",
+      "enum": [
+        "private",
+        "shareable"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transcript",
+          "title",
+          "summary",
+          "kind",
+          "mood"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "const": "device"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "audio"
+        ]
+      }
+    }
+  ]
+}

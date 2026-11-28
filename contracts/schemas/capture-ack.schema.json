@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trace.invalid/schemas/capture-ack.schema.json",
+  "title": "CaptureAck",
+  "description": "Inbox to pet. Enough for the pet to react to what you said.",
+  "type": "object",
+  "required": ["id", "schemaVersion", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "description": "The Capture's id.", "$ref": "common.schema.json#/$defs/ulid" },
+    "schemaVersion": { "const": 1 },
+    "status": { "title": "CaptureStatus", "enum": ["received", "ready", "failed"] },
+    "kind": { "$ref": "common.schema.json#/$defs/thoughtKind" },
+    "mood": { "$ref": "common.schema.json#/$defs/mood" },
+    "title": { "$ref": "common.schema.json#/$defs/shortTitle" },
+    "error": { "type": "string", "maxLength": 120 }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "ready" } } }, "then": { "required": ["kind", "mood", "title"] } },
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "required": ["error"] } }
+  ]
+}

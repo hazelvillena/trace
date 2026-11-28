@@ -1,8 +1,8 @@
 # Trace
 
-A Charmer that catches your thoughts, and a vault where you see them connect.
+Rascal, a small pet that catches your thoughts, and a vault where you see them connect.
 
-- **The pet** (ESP32-S3, round AMOLED): tap, talk, and the thought lands in your vault. It is also the playful side of Charmers: the world you build as you go, and the friends you meet.
+- **Rascal** (the pet, ESP32-S3, round AMOLED): tap, talk, and the thought lands in your vault. It is also the playful side: the world you build as you go, and your friends' Rascals you meet.
 - **The vault**: your thoughts as a living map, beautiful and easy to explore on desktop and phone. Yours, in plain files.
 - **Agents**: Claude, Codex and any MCP client can read and add to the vault.
 
@@ -33,7 +33,27 @@ Folders appear as each stage starts.
 - [CONTEXT](docs/CONTEXT.md): what Trace is and why. Read first.
 - [PLAN](docs/PLAN.md): MVP stages and status.
 - [DATA](docs/DATA.md): the data model.
+- [HARDWARE](docs/HARDWARE.md): Rascal's board, chips and pins.
 - [Decisions](docs/adr/README.md): one short record per decision.
+
+## Develop
+
+```bash
+npm install
+npm run verify      # typecheck + tests in every package
+npm run generate    # regenerate types after changing a schema
+```
+
+## Voice to vault (laptop)
+
+Runs fully on the laptop. Needs `ffmpeg`, `whisper-cpp` and `ollama` (Homebrew), the Whisper and Ollama models (see [services/inbox](services/inbox/README.md)), and a `.env` made from `.env.example`.
+
+```bash
+npm run inbox                 # terminal 1: the inbox
+npm run trace -- record       # terminal 2: speak, press Enter
+npm run trace -- collect      # move it into the vault
+npm run trace -- list
+```
 
 ## Conventions
 

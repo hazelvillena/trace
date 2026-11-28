@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trace.invalid/schemas/capture.schema.json",
+  "title": "Capture",
+  "description": "Pet to inbox. Only what the device knows: no location, no meaning. The audio bytes travel next to this record; audio describes them.",
+  "type": "object",
+  "required": ["id", "schemaVersion", "deviceId", "firmware", "capturedAt", "timezone", "durationMs", "trigger", "audio"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/ulid" },
+    "schemaVersion": { "const": 1 },
+    "deviceId": { "type": "string", "pattern": "^dev_[a-z0-9]{8,24}$" },
+    "firmware": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "capturedAt": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "timezone": { "$ref": "common.schema.json#/$defs/timezone" },
+    "durationMs": { "type": "integer", "minimum": 1, "maximum": 600000 },
+    "trigger": { "title": "CaptureTrigger", "enum": ["tap", "hold", "gesture"] },
+    "motion": { "$ref": "common.schema.json#/$defs/motion" },
+    "nearby": {
+      "description": "Anonymous, rotating Bluetooth ids of Rascals seen while capturing.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[0-9a-f]{8,32}$" },
+      "uniqueItems": true,
+      "maxItems": 32
+    },
+    "battery": { "type": "number", "minimum": 0, "maximum": 1 },
+    "audio": {
+      "title": "CaptureAudio",
+      "type": "object",
+      "required": ["format", "sampleRateHz", "channels", "bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "$ref": "common.schema.json#/$defs/audioFormat" },
+        "sampleRateHz": { "enum": [8000, 16000, 24000, 48000] },
+        "channels": { "enum": [1, 2] },
+        "bytes": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

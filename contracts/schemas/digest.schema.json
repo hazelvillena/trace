@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trace.invalid/schemas/digest.schema.json",
+  "title": "Digest",
+  "description": "App to pet. What the pet shows when you ask it to remember.",
+  "type": "object",
+  "required": ["schemaVersion", "at", "recent"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "recent": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "title": "DigestItem",
+        "type": "object",
+        "required": ["id", "title", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/ulid" },
+          "title": { "$ref": "common.schema.json#/$defs/shortTitle" },
+          "kind": { "$ref": "common.schema.json#/$defs/thoughtKind" }
+        }
+      }
+    },
+    "mood": { "description": "The vault's recent overall mood.", "$ref": "common.schema.json#/$defs/mood" }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "01JDQ8F3K2M4N6P8R0S2T4V6W8",
+  "schemaVersion": 1,
+  "deviceId": "dev_b81f3fd76000",
+  "firmware": "0.1.0",
+  "capturedAt": "2026-11-27T14:05:12Z",
+  "timezone": "America/New_York",
+  "durationMs": 8400,
+  "trigger": "tap",
+  "motion": "walking",
+  "nearby": [
+    "a1b2c3d4e5f6"
+  ],
+  "battery": 0.82,
+  "audio": {
+    "format": "opus",
+    "sampleRateHz": 16000,
+    "channels": 1,
+    "bytes": 16800
+  },
+  "lat": 40.7,
+  "lng": -74.0
+}

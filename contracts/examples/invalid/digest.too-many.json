@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-11-27T23:00:00Z",
+  "recent": [
+    {
+      "id": "01JDQ8F3K2M4N6P8R0S2T4V6W8",
+      "title": "Pet breathes with you",
+      "kind": "idea"
+    },
+    {
+      "id": "01JDQ9A0B1C2D3E4F5G6H7J8K9",
+      "title": "Casing keeps coming back",
+      "kind": "note"
+    },
+    {
+      "id": "01JDQ8F3K2M4N6P8R0S2T4V6W8",
+      "title": "Pet breathes with you",
+      "kind": "idea"
+    },
+    {
+      "id": "01JDQ9A0B1C2D3E4F5G6H7J8K9",
+      "title": "Casing keeps coming back",
+      "kind": "note"
+    },
+    {
+      "id": "01JDQ8F3K2M4N6P8R0S2T4V6W8",
+      "title": "Pet breathes with you",
+      "kind": "idea"
+    },
+    {
+      "id": "01JDQ9A0B1C2D3E4F5G6H7J8K9",
+      "title": "Casing keeps coming back",
+      "kind": "note"
+    }
+  ],
+  "mood": {
+    "valence": 0.4,
+    "energy": 0.5,
+    "label": "calm"
+  }
+}
