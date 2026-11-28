@@ -1,6 +1,6 @@
 #pragma once
 /*
- * Rascal's face: a minimal light-in-darkness body for the MVP (Stage D makes it beautiful).
+ * Rascal's face, drawn from design/pet (rascal.json): soft breathing body, eyes with expressions, deliberate motion.
  * Every function takes the display lock itself; call from any task, never from an LVGL callback.
  */
 

@@ -1,116 +1,159 @@
 #include "rascal/face.h"
 
-#include <math.h>
 #include "bsp/esp-bsp.h"
+#include "esp_log.h"
+#include "esp_partition.h"
 #include "lvgl.h"
+#include "rascal/generated/rascal_form.h"
+#include "rascal/motion.h"
 
-#define BODY 190
-#define EYE_W 22
-#define EYE_H 30
+/*
+ * Rascal from design/pet (rascal.json): pre-rendered breathing frames and eye sprites read straight
+ * from flash; the look (tint, fade, pace), the expression and the motion are layered on top.
+ * Only cheap operations per frame: swap images, move them, and squash the body when it presses.
+ */
 
-static lv_obj_t *s_body, *s_eye_l, *s_eye_r, *s_title, *s_dot;
-static lv_anim_t s_breath;
-static lv_timer_t *s_blink_timer, *s_title_timer;
+static const char *TAG = "face";
 
-/* The palette is data for Stage D's design/pet; kept here until then. */
-static const lv_color_t COLOR_IDLE = LV_COLOR_MAKE(0xB8, 0xC8, 0xFF);   /* soft periwinkle */
-static const lv_color_t COLOR_LISTEN = LV_COLOR_MAKE(0xFF, 0xF1, 0xD6); /* warm white */
-static const lv_color_t COLOR_FAILED = LV_COLOR_MAKE(0x5A, 0x60, 0x78);
+#define MOTION_TICK_MS 33
 
-static void set_scale(void *obj, int32_t v)
+static lv_image_dsc_t s_frames[RASCAL_FRAMES];
+static lv_image_dsc_t s_sprites[RASCAL_SPRITE_COUNT];
+static lv_obj_t *s_body, *s_eyes[2], *s_title, *s_dot;
+static lv_timer_t *s_frame_timer, *s_blink_timer, *s_title_timer;
+static rascal_look_t s_look;
+static motion_t s_motion;
+static int s_frame;
+static bool s_blinking, s_centre, s_ready;
+static uint32_t s_last_tick;
+
+static lv_image_dsc_t image(const uint8_t *data, int size)
 {
-    lv_obj_set_style_transform_scale(obj, v, 0);
+    return (lv_image_dsc_t){
+        .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = size, .h = size, .stride = size * 2 },
+        .data_size = (uint32_t)size * size * 3,
+        .data = data,
+    };
 }
 
-static void set_eye_height(lv_obj_t *eye, int32_t h)
+static bool map_images(void)
 {
-    lv_obj_set_height(eye, h);
+    const esp_partition_t *part = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, 0x40, "rascal");
+    const void *base;
+    esp_partition_mmap_handle_t handle;
+    if (!part || esp_partition_mmap(part, 0, RASCAL_BLOB_BYTES, ESP_PARTITION_MMAP_DATA, &base, &handle) != ESP_OK) {
+        ESP_LOGE(TAG, "Rascal's images are not in flash (idf.py flash writes them)");
+        return false;
+    }
+    const uint8_t *blob = base;
+    for (int i = 0; i < RASCAL_FRAMES; i++) s_frames[i] = image(blob + (size_t)i * RASCAL_FRAME_BYTES, RASCAL_SIZE);
+    for (int i = 0; i < RASCAL_SPRITE_COUNT; i++) s_sprites[i] = image(blob + RASCAL_SPRITE_OFFSET[i], RASCAL_SPRITE_SIZE[i]);
+    return true;
 }
 
-static void blink_anim_cb(void *var, int32_t v)
+/* Everything that follows the body: its position, squash, and the eyes. Display lock held. */
+static void place(void)
 {
-    LV_UNUSED(var);
-    set_eye_height(s_eye_l, v);
-    set_eye_height(s_eye_r, v);
+    const rascal_expr_t *expr = &RASCAL_EXPRESSIONS[s_look.expression];
+    int bx = (int)s_motion.x, by = (int)s_motion.y;
+    lv_obj_align(s_body, LV_ALIGN_CENTER, bx, by);
+
+    int32_t sx, sy;
+    motion_scale(&s_motion, &sx, &sy);
+    lv_image_set_scale_x(s_body, sx);
+    lv_image_set_scale_y(s_body, sy);
+
+    rascal_sprite_t eye = s_blinking && expr->eye == RASCAL_SPRITE_EYE_OPEN ? RASCAL_SPRITE_EYE_CLOSED : expr->eye;
+    int32_t ex = 256, ey = 256;
+    if (eye == RASCAL_SPRITE_EYE_OPEN) {
+        if (expr->eye_scale > 100) ex = ey = 256 * expr->eye_scale / 100;
+        else ey = 256 * expr->eye_scale / 100;
+    }
+    int gx = (int)(s_motion.gaze_x * RASCAL_GAZE_PX);
+    int gy = (int)(s_motion.gaze_y * RASCAL_GAZE_PX * 0.7f);
+    for (int i = 0; i < 2; i++) {
+        if (lv_image_get_src(s_eyes[i]) != &s_sprites[eye]) lv_image_set_src(s_eyes[i], &s_sprites[eye]);
+        lv_image_set_scale_x(s_eyes[i], ex);
+        lv_image_set_scale_y(s_eyes[i], ey);
+        int dx = RASCAL_EYES[s_frame][0] * sx / 256 * (i == 0 ? -1 : 1);
+        int dy = RASCAL_EYES[s_frame][1] * sy / 256 + expr->eye_drop;
+        lv_obj_align(s_eyes[i], LV_ALIGN_CENTER, bx + dx + gx, by + dy + gy);
+    }
+}
+
+static void next_frame(lv_timer_t *t)
+{
+    s_frame = (s_frame + 1) % RASCAL_FRAMES;
+    lv_image_set_src(s_body, &s_frames[s_frame]);
+}
+
+static void move(lv_timer_t *t)
+{
+    uint32_t now = lv_tick_get();
+    float dt = (now - s_last_tick) / 1000.0f;
+    s_last_tick = now;
+    if (dt > 0.1f) dt = 0.1f;
+    motion_step(&s_motion, dt, now, s_centre);
+    place();
+}
+
+static void end_blink(lv_timer_t *t)
+{
+    s_blinking = false;
 }
 
 static void blink(lv_timer_t *t)
 {
-    LV_UNUSED(t);
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_exec_cb(&a, blink_anim_cb);
-    lv_anim_set_values(&a, EYE_H, 3);
-    lv_anim_set_duration(&a, 90);
-    lv_anim_set_playback_duration(&a, 120);
-    lv_anim_start(&a);
-    lv_timer_set_period(s_blink_timer, 2500 + (lv_rand(0, 3500)));
-}
-
-static void breathe(uint32_t period_ms, int32_t from, int32_t to)
-{
-    lv_anim_delete(s_body, set_scale);
-    lv_anim_init(&s_breath);
-    lv_anim_set_var(&s_breath, s_body);
-    lv_anim_set_exec_cb(&s_breath, set_scale);
-    lv_anim_set_values(&s_breath, from, to);
-    lv_anim_set_duration(&s_breath, period_ms / 2);
-    lv_anim_set_playback_duration(&s_breath, period_ms / 2);
-    lv_anim_set_repeat_count(&s_breath, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_set_path_cb(&s_breath, lv_anim_path_ease_in_out);
-    lv_anim_start(&s_breath);
-}
-
-static void glow(lv_color_t color, int32_t spread, lv_opa_t opa)
-{
-    lv_obj_set_style_bg_color(s_body, color, 0);
-    lv_obj_set_style_shadow_color(s_body, color, 0);
-    lv_obj_set_style_shadow_width(s_body, spread, 0);
-    lv_obj_set_style_shadow_opa(s_body, opa, 0);
-}
-
-static lv_obj_t *make_eye(int32_t x)
-{
-    lv_obj_t *eye = lv_obj_create(s_body);
-    lv_obj_remove_style_all(eye);
-    lv_obj_set_size(eye, EYE_W, EYE_H);
-    lv_obj_set_style_radius(eye, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(eye, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(eye, LV_OPA_COVER, 0);
-    lv_obj_align(eye, LV_ALIGN_CENTER, x, -14);
-    return eye;
+    s_blinking = true;
+    lv_timer_t *open = lv_timer_create(end_blink, 140, NULL);
+    lv_timer_set_repeat_count(open, 1);
+    lv_timer_set_period(s_blink_timer, 2500 + lv_rand(0, 3500));
 }
 
 static void hide_title(lv_timer_t *t)
 {
-    LV_UNUSED(t);
     lv_obj_add_flag(s_title, LV_OBJ_FLAG_HIDDEN);
+    lv_timer_pause(s_title_timer);
+}
+
+/* Display lock held. */
+static void apply(const rascal_look_t *look)
+{
+    s_look = *look;
+    lv_obj_set_style_image_recolor(s_body, lv_color_hex(look->tint), 0);
+    lv_obj_set_style_image_recolor_opa(s_body, look->tint_amount, 0);
+    lv_obj_set_style_image_opa(s_body, look->opacity, 0);
+    for (int i = 0; i < 2; i++) lv_obj_set_style_image_opa(s_eyes[i], look->opacity, 0);
+    lv_timer_set_period(s_frame_timer, look->period_ms / RASCAL_FRAMES);
+}
+
+static lv_obj_t *new_image(lv_obj_t *parent)
+{
+    lv_obj_t *o = lv_image_create(parent);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    return o;
 }
 
 void face_init(void)
 {
+    s_ready = map_images();
+    motion_init(&s_motion);
     bsp_display_lock(-1);
     lv_obj_t *screen = lv_screen_active();
     lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
 
-    s_body = lv_obj_create(screen);
-    lv_obj_remove_style_all(s_body);
-    lv_obj_set_size(s_body, BODY, BODY);
-    lv_obj_set_style_radius(s_body, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_opa(s_body, LV_OPA_COVER, 0);
-    lv_obj_set_style_transform_pivot_x(s_body, BODY / 2, 0);
-    lv_obj_set_style_transform_pivot_y(s_body, BODY / 2, 0);
-    lv_obj_remove_flag(s_body, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_center(s_body);
-
-    s_eye_l = make_eye(-30);
-    s_eye_r = make_eye(30);
+    s_body = new_image(screen);
+    for (int i = 0; i < 2; i++) s_eyes[i] = new_image(screen);
+    if (s_ready) {
+        lv_image_set_src(s_body, &s_frames[0]);
+        for (int i = 0; i < 2; i++) lv_image_set_src(s_eyes[i], &s_sprites[RASCAL_SPRITE_EYE_OPEN]);
+    }
 
     s_title = lv_label_create(screen);
     lv_obj_set_style_text_color(s_title, lv_color_hex(0xE8E8F0), 0);
-    lv_obj_align(s_title, LV_ALIGN_BOTTOM_MID, 0, -70);
+    lv_obj_align(s_title, LV_ALIGN_BOTTOM_MID, 0, -56);
     lv_obj_add_flag(s_title, LV_OBJ_FLAG_HIDDEN);
 
     s_dot = lv_obj_create(screen);
@@ -122,53 +165,51 @@ void face_init(void)
     lv_obj_align(s_dot, LV_ALIGN_TOP_MID, 0, 36);
     lv_obj_add_flag(s_dot, LV_OBJ_FLAG_HIDDEN);
 
+    s_frame_timer = lv_timer_create(next_frame, 350, NULL);
     s_blink_timer = lv_timer_create(blink, 3000, NULL);
     s_title_timer = lv_timer_create(hide_title, 4000, NULL);
     lv_timer_pause(s_title_timer);
+    s_last_tick = lv_tick_get();
+    if (s_ready) lv_timer_create(move, MOTION_TICK_MS, NULL);
+    apply(&RASCAL_LOOKS[RASCAL_LOOK_IDLE]);
+    place();
     bsp_display_unlock();
-
-    face_set_state(FACE_IDLE);
 }
 
 void face_set_state(face_state_t state)
 {
+    static const rascal_look_name_t LOOK_FOR[] = {
+        [FACE_IDLE] = RASCAL_LOOK_IDLE,
+        [FACE_LISTENING] = RASCAL_LOOK_LISTENING,
+        [FACE_SENDING] = RASCAL_LOOK_SENDING,
+        [FACE_GOT_IT] = RASCAL_LOOK_GOT_IT,
+        [FACE_FAILED] = RASCAL_LOOK_FAILED,
+    };
     bsp_display_lock(-1);
-    switch (state) {
-    case FACE_IDLE:
-        glow(COLOR_IDLE, 60, LV_OPA_60);
-        breathe(4200, 248, 268);
-        break;
-    case FACE_LISTENING:
-        glow(COLOR_LISTEN, 110, LV_OPA_80);
-        breathe(900, 285, 300);
-        lv_obj_add_flag(s_title, LV_OBJ_FLAG_HIDDEN);
-        break;
-    case FACE_SENDING:
-        glow(COLOR_LISTEN, 70, LV_OPA_50);
-        breathe(600, 236, 250);
-        break;
-    case FACE_GOT_IT:
-        glow(COLOR_IDLE, 90, LV_OPA_70);
-        breathe(1600, 256, 280);
-        break;
-    case FACE_FAILED:
-        glow(COLOR_FAILED, 30, LV_OPA_40);
-        breathe(6000, 230, 238);
-        break;
-    }
+    s_centre = state == FACE_LISTENING || state == FACE_SENDING;
+    if (state == FACE_LISTENING) lv_obj_add_flag(s_title, LV_OBJ_FLAG_HIDDEN);
+    apply(&RASCAL_LOOKS[LOOK_FOR[state]]);
     bsp_display_unlock();
 }
 
+/* Same rule as moodLook() in design/pet/src/form.ts. */
 void face_react(float valence, float energy, const char *short_title)
 {
-    /* Positive leans warm orange, negative leans cool blue; energy sets the pace. */
-    float t = (valence + 1.0f) / 2.0f;
-    lv_color_t mood = lv_color_mix(lv_color_hex(0xFF9A4D), lv_color_hex(0x5B8CFF), (uint8_t)(t * 255));
-    uint32_t period = (uint32_t)(4200 - energy * 2800);
+    if (valence < -1) valence = -1;
+    if (valence > 1) valence = 1;
+    if (energy < 0) energy = 0;
+    if (energy > 1) energy = 1;
+    rascal_look_t look = RASCAL_LOOKS[RASCAL_LOOK_IDLE];
+    look.period_ms = (uint16_t)(RASCAL_MOOD_SLOWEST_MS - energy * (RASCAL_MOOD_SLOWEST_MS - RASCAL_MOOD_FASTEST_MS));
+    look.tint = valence >= 0 ? RASCAL_MOOD_WARM : RASCAL_MOOD_COOL;
+    look.tint_amount = (uint8_t)((valence < 0 ? -valence : valence) * RASCAL_MOOD_MAX_TINT);
+    look.expression = valence >= RASCAL_MOOD_HAPPY_ABOVE ? RASCAL_EXPR_HAPPY
+                    : valence <= RASCAL_MOOD_SAD_BELOW   ? RASCAL_EXPR_SAD
+                                                         : RASCAL_EXPR_NEUTRAL;
 
     bsp_display_lock(-1);
-    glow(mood, 90, LV_OPA_70);
-    breathe(period, 248, 272);
+    s_centre = false;
+    apply(&look);
     if (short_title && short_title[0]) {
         lv_label_set_text(s_title, short_title);
         lv_obj_remove_flag(s_title, LV_OBJ_FLAG_HIDDEN);

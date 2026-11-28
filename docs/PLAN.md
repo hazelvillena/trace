@@ -47,7 +47,7 @@ The first goal is **voice to vault**: speak, and the thought appears in the vaul
 - [ ] `design/pet`: forms drawn from the C1–C5 outlines, moods, motion rules, all as data
 - [x] Soft gradient look: one renderer for the browser and the board (design/pet), pre-rendered breathing frames
 - [x] Browser preview (`npm run pet`): outlined eyes with expressions, roaming with wall squash, states and moods
-- [ ] Port expressions, face sprites and roaming to the board
+- [x] Port the soft body, eyes, expressions and deliberate motion to the board (images in their own flash partition)
 - [ ] Procedural traits: palette (and later form) generated per Rascal
 - [ ] Browser prototype on a black 466×466 circle: breathing, gaze, blinking, mood, time of day, simulated tilt and shake
 - [ ] Lock the look in the browser, then port it to the board

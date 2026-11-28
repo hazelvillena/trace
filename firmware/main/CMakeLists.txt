@@ -11,6 +11,7 @@ idf_component_register(
         "net/wifi.c"
         "rascal/face.c"
         "rascal/hold.c"
+        "rascal/motion.c"
     INCLUDE_DIRS "."
-    PRIV_REQUIRES esp_wifi esp_netif esp_event esp_http_client esp_timer nvs_flash spiffs
+    PRIV_REQUIRES esp_partition esp_wifi esp_netif esp_event esp_http_client esp_timer nvs_flash spiffs
 )
