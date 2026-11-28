@@ -1,0 +1,23 @@
+menu "Trace"
+    config TRACE_WIFI_SSID
+        string "Wi-Fi name"
+        default ""
+    config TRACE_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+    config TRACE_INBOX_URL
+        string "Inbox URL"
+        default "http://192.168.1.10:8787"
+    config TRACE_INBOX_TOKEN
+        string "Inbox token (TRACE_INBOX_TOKEN)"
+        default ""
+    config TRACE_TIMEZONE
+        string "IANA time zone sent with captures"
+        default "America/New_York"
+    config TRACE_HOLD_MS
+        int "Hold this long to start listening (ms)"
+        default 1000
+    config TRACE_MAX_RECORD_S
+        int "Longest recording (s)"
+        default 60
+endmenu

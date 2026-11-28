@@ -22,10 +22,11 @@ The first goal is **voice to vault**: speak, and the thought appears in the vaul
 - [x] First run on spoken notes, fully local: Whisper + Ollama, about 10 seconds per note
 - [x] Inbox answers `received` at once and files in the background; Rascal asks for the ack until `ready` (ADR 0015)
 - [ ] Laptop inbox and Ollama start automatically at login
-- [ ] Firmware: wipe the factory demo, ESP-IDF set up, display, touch, mic, Wi-Fi; generate C structs from `contracts/`
-- [ ] Hold to talk: press 1 second, talk while holding, let go to send
-- [ ] Store and retry: captures wait in flash until the inbox has them
-- [ ] Board capture end to end; a minimal Rascal shows listening, got it, then the mood
+- [x] Firmware: ESP-IDF 6.1 on Waveshare's board package; display, touch, mic, Wi-Fi, network time
+- [ ] Generate C types from `contracts/` (the Capture JSON is hand-written for now)
+- [x] Hold to talk: press 1 second, talk while holding, let go to send
+- [x] Store and retry: captures wait in flash until the inbox has them
+- [x] Board capture end to end; a minimal Rascal shows listening, got it, then the mood (first real thought: 2026-11-28)
 
 **Done when:** you hold Rascal, say a sentence, let go: it says "got it" at once, reacts within seconds, and the thought is in the vault.
 
@@ -44,6 +45,7 @@ The first goal is **voice to vault**: speak, and the thought appears in the vaul
 ## Stage D · The pet
 
 - [ ] `design/pet`: forms drawn from the C1–C5 outlines, moods, motion rules, all as data
+- [ ] Soft gradient look: pre-rendered blurred gradient body (also fixes the MVP face's lag), fluid squash-and-stretch instead of redrawing a glow every frame
 - [ ] Browser prototype on a black 466×466 circle: breathing, gaze, blinking, mood, time of day, simulated tilt and shake
 - [ ] Lock the look in the browser, then port it to the board
 - [ ] Motion: tilt flows, shake scatters, pick up wakes, face down sleeps (mic off)

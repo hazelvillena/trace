@@ -36,7 +36,7 @@ For the pilot, everything runs on the laptop: Whisper for speech, a local model 
 They share data, not looks.
 
 - **The platform (vault)**: paper, soft translucent colonies, fine coloured threads, halftone and grain, a natural palette (green, sky blue, pink) with orange for what is alive. References: a mycorrhizal network map, a riso bloom map, a grainy pixel mosaic with tiny caps labels. Visual first, easy to explore, never an Obsidian hairball.
-- **The pet**: a black AMOLED screen. A luminous, fluid creature, mesmerising and not generic. Its body draws on the Charmers shells C1–C5 (Clayground outlines, one or two inset eyes, chrome), rendered as light in darkness.
+- **Rascal (the pet)**: a black AMOLED screen. A soft, fluid creature, mesmerising and not generic: a blurred gradient body (no hard edges, like light through jelly), a fluid silhouette drawn from the Charmers shells C1–C5 with small soft limbs, and tiny simple eyes. References: soft translucent blob creatures in blue-lilac and mint-green gradients, glowing in darkness. Not a robot face: no big glowing disc with two eyes.
 
 ## Principles
 

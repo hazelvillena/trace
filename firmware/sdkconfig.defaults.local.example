@@ -1,0 +1,8 @@
+# Copy to sdkconfig.defaults.local (never committed), fill in, then: idf.py fullclean build
+CONFIG_TRACE_WIFI_SSID=""
+CONFIG_TRACE_WIFI_PASSWORD=""
+# The laptop running `npm run inbox`, by its address on your Wi-Fi
+CONFIG_TRACE_INBOX_URL="http://192.168.1.10:8787"
+# Same value as TRACE_INBOX_TOKEN in the repo's .env
+CONFIG_TRACE_INBOX_TOKEN=""
+CONFIG_TRACE_TIMEZONE="America/New_York"

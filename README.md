@@ -19,7 +19,7 @@ apps/
   vault/          the vault platform (web: desktop + phone)
   mcp/            MCP server for agents
 services/inbox/   receives captures from the pet, holds them until the app collects them
-firmware/         the pet on the ESP32-S3
+firmware/         Rascal on the ESP32-S3 (see firmware/README.md)
 design/
   platform/       the vault's look (paper)
   pet/            the pet's look (black screen)
