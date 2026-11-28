@@ -185,15 +185,28 @@
   },
   "motion": {
     "screen": 466,
-    "wanderSpeed": 22,
-    "pauseMs": [
-      1200,
-      4200
+    "stiffness": 46,
+    "damping": 0.72,
+    "gazePx": 7,
+    "gazeSpeed": 9,
+    "restMs": [
+      1400,
+      3800
     ],
-    "stiffness": 9,
-    "damping": 5,
-    "wallBounce": 0.45,
-    "wallSquash": 0.16,
-    "squashSpring": 10
+    "lookMs": 520,
+    "crouchMs": 230,
+    "wallHoldMs": [
+      700,
+      1300
+    ],
+    "hopSquash": 0.55,
+    "landSquash": 0.7,
+    "wallSquash": 0.9,
+    "squashAmount": 0.16,
+    "squashSpring": 7,
+    "chance": {
+      "wall": 0.35,
+      "lookAround": 0.25
+    }
   }
 }

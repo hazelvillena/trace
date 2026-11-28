@@ -2,6 +2,7 @@ import {
   breathFrames,
   createBody,
   eyeSprites,
+  gazeOffset,
   moodLook,
   RASCAL,
   squashScale,
@@ -84,7 +85,8 @@ function draw(now: number) {
   const sy = expression.eyes === 'open' ? Math.min(1, expression.eyeScale) : 1
   const grow = Math.max(1, expression.eyeScale)
   const eyeSize = sprites[eyeShape].size
-  eyes.forEach((el, i) => place(el, eyeSize, (i === 0 ? -1 : 1) * frame.eyes.dx, frame.eyes.dy + expression.eyeDrop, grow, grow * sy, look.opacity))
+  const gaze = gazeOffset(RASCAL, motion)
+  eyes.forEach((el, i) => place(el, eyeSize, (i === 0 ? -1 : 1) * frame.eyes.dx + gaze.x, frame.eyes.dy + expression.eyeDrop + gaze.y, grow, grow * sy, look.opacity))
 
   const s = squashScale(RASCAL, motion)
   const deg = (s.angle * 180) / Math.PI

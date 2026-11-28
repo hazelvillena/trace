@@ -36,13 +36,24 @@ export type Look = {
 
 export type Motion = {
   screen: number
-  wanderSpeed: number
-  pauseMs: [number, number]
+  /** Spring toward the next spot: stiffer is snappier; damping is a fraction of critical (below 1 overshoots a little). */
   stiffness: number
   damping: number
-  wallBounce: number
+  /** How far the eyes shift to look somewhere, and how fast they turn. */
+  gazePx: number
+  gazeSpeed: number
+  restMs: [number, number]
+  lookMs: number
+  crouchMs: number
+  wallHoldMs: [number, number]
+  /** Squash for the push-off, the landing and pressing into the wall (0..1), and how much 1 deforms. */
+  hopSquash: number
+  landSquash: number
   wallSquash: number
+  squashAmount: number
   squashSpring: number
+  /** Chances when choosing the next action. */
+  chance: { wall: number; lookAround: number }
 }
 
 export type Form = {

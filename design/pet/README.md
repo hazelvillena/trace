@@ -5,7 +5,7 @@ Rascal's body, face, moods and motion, defined once in [rascal.json](rascal.json
 ```
 rascal.json        the form: shapes, palette, glow, eyes, expressions, looks per state, mood, motion
 src/render.ts      soft body (smooth-union shapes, blurred edges, gradient, jelly highlight), eye sprites
-src/motion.ts      wandering in the round screen, squash and bounce against the wall
+src/motion.ts      deliberate actions: look, crouch, go, land, press the wall, rest; eyes follow its attention
 src/form.ts        types, palette colours, mood → look
 preview/           the browser preview (npm run pet)
 scripts/assets.ts  renders frames and sprites for the firmware (npm run pet:assets)
