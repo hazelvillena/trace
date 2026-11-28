@@ -1,0 +1,22 @@
+{
+  "name": "@trace/pet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "assets": "tsx scripts/assets.ts",
+    "test": "vitest run --root .",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  }
+}

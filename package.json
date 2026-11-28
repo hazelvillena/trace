@@ -6,7 +6,8 @@
     "contracts",
     "packages/*",
     "apps/*",
-    "services/*"
+    "services/*",
+    "design/*"
   ],
   "scripts": {
     "generate": "npm run generate --workspaces --if-present",
@@ -14,7 +15,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "verify": "npm run typecheck && npm test",
     "inbox": "npm start -w @trace/inbox",
-    "trace": "npm run trace -w @trace/cli --"
+    "trace": "npm run trace -w @trace/cli --",
+    "pet": "npm run dev -w @trace/pet",
+    "pet:assets": "npm run assets -w @trace/pet"
   },
   "engines": {
     "node": ">=22"

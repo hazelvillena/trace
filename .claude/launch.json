@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rascal-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@trace/pet"],
+      "port": 5180
+    }
+  ]
+}

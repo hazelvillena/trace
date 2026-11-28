@@ -1,0 +1,217 @@
+{
+  "$comment": "Rascal's form, the single source for the browser preview and the board. Units: the body spans -1..1; y points down. Colours of the face name palette entries, so changing the palette (later, procedurally from Rascal's traits) recolours everything.",
+  "size": 240,
+  "shapes": [
+    {
+      "part": "body",
+      "kind": "ellipse",
+      "x": 0,
+      "y": 0.0,
+      "rx": 0.62,
+      "ry": 0.58
+    },
+    {
+      "part": "ear",
+      "kind": "ellipse",
+      "x": -0.34,
+      "y": -0.52,
+      "rx": 0.15,
+      "ry": 0.16,
+      "angle": -0.3
+    },
+    {
+      "part": "ear",
+      "kind": "ellipse",
+      "x": 0.34,
+      "y": -0.52,
+      "rx": 0.15,
+      "ry": 0.16,
+      "angle": 0.3
+    },
+    {
+      "part": "arm",
+      "kind": "ellipse",
+      "x": -0.62,
+      "y": 0.26,
+      "rx": 0.14,
+      "ry": 0.25,
+      "angle": 0.22,
+      "sway": 1
+    },
+    {
+      "part": "arm",
+      "kind": "ellipse",
+      "x": 0.62,
+      "y": 0.26,
+      "rx": 0.14,
+      "ry": 0.25,
+      "angle": -0.22,
+      "sway": -1
+    },
+    {
+      "part": "foot",
+      "kind": "ellipse",
+      "x": -0.24,
+      "y": 0.6,
+      "rx": 0.13,
+      "ry": 0.12
+    },
+    {
+      "part": "foot",
+      "kind": "ellipse",
+      "x": 0.24,
+      "y": 0.6,
+      "rx": 0.13,
+      "ry": 0.12
+    }
+  ],
+  "blend": 0.16,
+  "softness": 0.07,
+  "glow": {
+    "reach": 0.16,
+    "opacity": 0.3
+  },
+  "palette": {
+    "core": "#C8FFD9",
+    "mid": "#9CC9FF",
+    "edge": "#AFA2FF",
+    "highlight": "#FFFFFF"
+  },
+  "coreCenter": {
+    "x": 0.02,
+    "y": 0.12
+  },
+  "highlight": {
+    "x": -0.24,
+    "y": -0.3,
+    "radius": 0.34,
+    "strength": 0.38
+  },
+  "rim": {
+    "width": 0.14,
+    "strength": 0.22
+  },
+  "breath": {
+    "frames": 12,
+    "squash": 0.035,
+    "sway": 0.08
+  },
+  "eyes": {
+    "x": 0.25,
+    "y": 0.0,
+    "radius": 0.12,
+    "core": "highlight",
+    "glow": "core",
+    "nose": {
+      "x": 0,
+      "y": 0.15,
+      "radius": 0.05,
+      "core": "highlight",
+      "glow": "edge"
+    },
+    "mouth": {
+      "x": 0,
+      "y": 0.27,
+      "radius": 0.11,
+      "core": "highlight",
+      "glow": "core"
+    }
+  },
+  "states": {
+    "idle": {
+      "periodMs": 4200,
+      "tint": "#FFFFFF",
+      "tintAmount": 0,
+      "opacity": 1,
+      "expression": "neutral"
+    },
+    "listening": {
+      "periodMs": 1400,
+      "tint": "#FFFFFF",
+      "tintAmount": 0.28,
+      "opacity": 1,
+      "expression": "wide"
+    },
+    "sending": {
+      "periodMs": 800,
+      "tint": "#FFFFFF",
+      "tintAmount": 0.12,
+      "opacity": 0.78,
+      "expression": "focused"
+    },
+    "gotIt": {
+      "periodMs": 1600,
+      "tint": "#C8FFD9",
+      "tintAmount": 0.22,
+      "opacity": 1,
+      "expression": "happy"
+    },
+    "failed": {
+      "periodMs": 6000,
+      "tint": "#5A6078",
+      "tintAmount": 0.3,
+      "opacity": 0.55,
+      "expression": "sad"
+    }
+  },
+  "mood": {
+    "warm": "#FFB27A",
+    "cool": "#7AA2FF",
+    "maxTint": 0.38,
+    "slowestMs": 4800,
+    "fastestMs": 1800,
+    "happyAbove": 0.35,
+    "sadBelow": -0.35
+  },
+  "expressions": {
+    "neutral": {
+      "eyes": "open",
+      "eyeScale": 1,
+      "mouth": false,
+      "eyeDrop": 0
+    },
+    "wide": {
+      "eyes": "open",
+      "eyeScale": 1.35,
+      "mouth": false,
+      "eyeDrop": 0
+    },
+    "focused": {
+      "eyes": "open",
+      "eyeScale": 0.7,
+      "mouth": false,
+      "eyeDrop": 0
+    },
+    "closed": {
+      "eyes": "closed",
+      "eyeScale": 1,
+      "mouth": false,
+      "eyeDrop": 2
+    },
+    "happy": {
+      "eyes": "happy",
+      "eyeScale": 1,
+      "mouth": true,
+      "eyeDrop": 0
+    },
+    "sad": {
+      "eyes": "sad",
+      "eyeScale": 1,
+      "mouth": false,
+      "eyeDrop": 4
+    }
+  },
+  "motion": {
+    "screen": 466,
+    "wanderSpeed": 22,
+    "pauseMs": [
+      1200,
+      4200
+    ],
+    "stiffness": 9,
+    "damping": 5,
+    "wallBounce": 0.45,
+    "wallSquash": 0.16,
+    "squashSpring": 10
+  }
+}

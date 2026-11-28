@@ -22,7 +22,7 @@ services/inbox/   receives captures from the pet, holds them until the app colle
 firmware/         Rascal on the ESP32-S3 (see firmware/README.md)
 design/
   platform/       the vault's look (paper)
-  pet/            the pet's look (black screen)
+  pet/            Rascal's look: form data, renderer, browser preview (npm run pet)
 docs/             context, plan, data model, decisions
 ```
 

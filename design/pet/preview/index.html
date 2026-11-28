@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rascal</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="screen" id="screen">
+        <div class="rascal" id="rascal">
+          <canvas id="body"></canvas>
+          <canvas class="glow" id="eye-l"></canvas>
+          <canvas class="glow" id="eye-r"></canvas>
+          <canvas class="glow" id="nose"></canvas>
+          <canvas class="glow" id="mouth"></canvas>
+        </div>
+        <p class="title" id="title"></p>
+      </div>
+      <p class="hint">Hold the screen for 1 second to talk, like on the board.</p>
+      <div class="row"><span>State</span><nav id="states"></nav></div>
+      <div class="row"><span>Face</span><nav id="expressions"></nav></div>
+      <div class="row">
+        <label>Mood <input id="valence" type="range" min="-1" max="1" step="0.1" value="0.6" /></label>
+        <label>Energy <input id="energy" type="range" min="0" max="1" step="0.1" value="0.5" /></label>
+        <button id="react">React to a thought</button>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
