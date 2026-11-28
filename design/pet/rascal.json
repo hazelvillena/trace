@@ -97,25 +97,13 @@
     "sway": 0.08
   },
   "eyes": {
-    "x": 0.25,
+    "x": 0.24,
     "y": 0.0,
-    "radius": 0.12,
+    "radius": 0.1,
     "core": "highlight",
     "glow": "core",
-    "nose": {
-      "x": 0,
-      "y": 0.15,
-      "radius": 0.05,
-      "core": "highlight",
-      "glow": "edge"
-    },
-    "mouth": {
-      "x": 0,
-      "y": 0.27,
-      "radius": 0.11,
-      "core": "highlight",
-      "glow": "core"
-    }
+    "rim": "#26224A",
+    "glowAmount": 0.45
   },
   "states": {
     "idle": {
@@ -167,37 +155,31 @@
     "neutral": {
       "eyes": "open",
       "eyeScale": 1,
-      "mouth": false,
       "eyeDrop": 0
     },
     "wide": {
       "eyes": "open",
       "eyeScale": 1.35,
-      "mouth": false,
       "eyeDrop": 0
     },
     "focused": {
       "eyes": "open",
       "eyeScale": 0.7,
-      "mouth": false,
       "eyeDrop": 0
     },
     "closed": {
       "eyes": "closed",
       "eyeScale": 1,
-      "mouth": false,
       "eyeDrop": 2
     },
     "happy": {
       "eyes": "happy",
       "eyeScale": 1,
-      "mouth": true,
       "eyeDrop": 0
     },
     "sad": {
       "eyes": "sad",
       "eyeScale": 1,
-      "mouth": false,
       "eyeDrop": 4
     }
   },

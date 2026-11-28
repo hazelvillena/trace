@@ -12,12 +12,15 @@ export type Shape = {
   sway?: number
 }
 
-/** A soft light: bright core fading into a coloured glow. Colours name palette entries (or #RRGGBB). */
-export type Glow = { x: number; y: number; radius: number; core: string; glow: string }
+/**
+ * Rascal's eyes: crisp bright shapes with a thin darker rim so they read as eyes on the light body,
+ * and a small glow. Colours name palette entries (or #RRGGBB).
+ */
+export type Eyes = { x: number; y: number; radius: number; core: string; glow: string; rim: string; glowAmount: number }
 
 export type EyeShape = 'open' | 'closed' | 'happy' | 'sad'
 export type ExpressionName = 'neutral' | 'wide' | 'focused' | 'closed' | 'happy' | 'sad'
-export type Expression = { eyes: EyeShape; eyeScale: number; mouth: boolean; eyeDrop: number }
+export type Expression = { eyes: EyeShape; eyeScale: number; eyeDrop: number }
 
 export type StateName = 'idle' | 'listening' | 'sending' | 'gotIt' | 'failed'
 
@@ -53,7 +56,7 @@ export type Form = {
   highlight: { x: number; y: number; radius: number; strength: number }
   rim: { width: number; strength: number }
   breath: { frames: number; squash: number; sway: number }
-  eyes: Glow & { nose: Glow; mouth: Glow }
+  eyes: Eyes
   expressions: Record<ExpressionName, Expression>
   states: Record<StateName, Look>
   mood: { warm: string; cool: string; maxTint: number; slowestMs: number; fastestMs: number; happyAbove: number; sadBelow: number }

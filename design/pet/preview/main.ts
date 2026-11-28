@@ -1,7 +1,7 @@
 import {
   breathFrames,
   createBody,
-  faceSprites,
+  eyeSprites,
   moodLook,
   RASCAL,
   squashScale,
@@ -19,7 +19,7 @@ import {
  */
 
 const frames = breathFrames(RASCAL)
-const sprites = faceSprites(RASCAL)
+const sprites = eyeSprites(RASCAL)
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 
 const body = $<HTMLCanvasElement>('#body')
@@ -34,10 +34,6 @@ function paint(el: HTMLCanvasElement, sprite: Sprite) {
   el.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(sprite.rgba), sprite.size, sprite.size), 0, 0)
 }
 const eyes = [$<HTMLCanvasElement>('#eye-l'), $<HTMLCanvasElement>('#eye-r')]
-const nose = $<HTMLCanvasElement>('#nose')
-const mouth = $<HTMLCanvasElement>('#mouth')
-paint(nose, sprites.nose)
-paint(mouth, sprites.mouth)
 const rascal = $<HTMLDivElement>('#rascal')
 const title = $<HTMLParagraphElement>('#title')
 
@@ -82,15 +78,13 @@ function draw(now: number) {
   const blinking = now < blinkUntil && expression.eyes === 'open'
   const eyeShape = blinking ? 'closed' : expression.eyes
   if (eyeShape !== shownEyes) {
-    eyes.forEach((el) => paint(el, sprites.eyes[eyeShape]))
+    eyes.forEach((el) => paint(el, sprites[eyeShape]))
     shownEyes = eyeShape
   }
   const sy = expression.eyes === 'open' ? Math.min(1, expression.eyeScale) : 1
   const grow = Math.max(1, expression.eyeScale)
-  const eyeSize = sprites.eyes[eyeShape].size
+  const eyeSize = sprites[eyeShape].size
   eyes.forEach((el, i) => place(el, eyeSize, (i === 0 ? -1 : 1) * frame.eyes.dx, frame.eyes.dy + expression.eyeDrop, grow, grow * sy, look.opacity))
-  place(nose, sprites.nose.size, frame.nose.dx, frame.nose.dy + expression.eyeDrop, 1, 1, look.opacity)
-  place(mouth, sprites.mouth.size, frame.mouth.dx, frame.mouth.dy, 1, 1, expression.mouth ? look.opacity : 0)
 
   const s = squashScale(RASCAL, motion)
   const deg = (s.angle * 180) / Math.PI

@@ -1,4 +1,4 @@
-import { colour, type EyeShape, type Form, type Glow, type Shape } from './form.ts'
+import { colour, type EyeShape, type Form, type Shape } from './form.ts'
 
 /**
  * Rascal's body as a soft field: shapes melt into each other (smooth union of signed distances),
@@ -10,13 +10,11 @@ export type Frame = {
   size: number
   /** Straight (not premultiplied) RGBA, 0..255. */
   rgba: Uint8ClampedArray
-  /** Where the eyes and nose sit in this frame, in pixels from the frame's centre. */
+  /** Where the eyes sit in this frame, in pixels from the frame's centre (the left eye mirrors dx). */
   eyes: { dx: number; dy: number }
-  nose: { dx: number; dy: number }
-  mouth: { dx: number; dy: number }
 }
 
-/** A small glowing light (an eye, the nose) as its own image, so it can blink and squint. */
+/** One eye as its own image, so it can blink, squint and change shape. */
 export type Sprite = { size: number; rgba: Uint8ClampedArray }
 
 type Rgb = [number, number, number]
@@ -93,45 +91,57 @@ export function renderFrame(form: Form, phase: number): Frame {
 
   const half = size / 2
   const place = (x: number, y: number) => ({ dx: ((x * sx) / scale) * half, dy: (((y - ground) * sy + ground) / scale) * half })
-  return { size, rgba, eyes: place(form.eyes.x, form.eyes.y), nose: place(form.eyes.nose.x, form.eyes.nose.y), mouth: place(form.eyes.mouth.x, form.eyes.mouth.y) }
+  return { size, rgba, eyes: place(form.eyes.x, form.eyes.y) }
 }
 
-export type GlowShape = EyeShape | 'smile'
-
-/** Signed distance (in glow radii) to a glow's shape: a dot, a closed line, or soft arcs. */
-function glowDistance(shape: GlowShape, x: number, y: number): number {
+/** Signed distance (in eye radii) to an eye's shape: an upright oval, a closed line, or arcs. */
+function eyeDistance(shape: EyeShape, x: number, y: number): number {
   switch (shape) {
     case 'open':
-      return Math.hypot(x, y) - 0.55
-    case 'closed': {
-      const qx = Math.max(Math.abs(x) - 0.55, 0)
-      return Math.hypot(qx, y * 1.4) - 0.16
-    }
-    case 'happy': // ^ : the top of a ring
-    case 'sad': // a drooping arc
-    case 'smile': {
+      return (Math.hypot(x / 0.62, y / 0.85) - 1) * 0.62
+    case 'closed':
+      return Math.hypot(Math.max(Math.abs(x) - 0.5, 0), y) - 0.13
+    case 'happy': // ^
+    case 'sad': {
+      // A short arc: the top of a ring for happy, the bottom for sad, with round ends.
       const up = shape === 'happy'
-      const cy = shape === 'smile' ? -0.35 : up ? 0.35 : -0.45
-      const ring = Math.abs(Math.hypot(x, y - cy) - 0.65) - 0.15
-      const side = shape === 'smile' ? y - cy : up ? cy - y : y - cy
-      return side > 0.12 ? ring : Math.hypot(Math.max(Math.abs(x) - 0.5, 0), side - 0.12) + Math.max(ring, 0)
+      const cy = up ? 0.55 : -0.75
+      const ring = Math.abs(Math.hypot(x, y - cy) - 0.75) - 0.13
+      const inside = up ? y < cy - 0.15 : y > cy + 0.15
+      return inside ? ring : Math.hypot(Math.max(Math.abs(x) - 0.55, 0), y - (up ? cy - 0.15 : cy + 0.15)) + Math.max(ring, 0)
     }
   }
 }
 
-/** A glow sprite in the body's pixel scale: bright core, colour, then a long soft falloff. */
-export function renderGlow(form: Form, glow: Pick<Glow, 'radius' | 'core' | 'glow'>, shape: GlowShape = 'open'): Sprite {
+/** An eye sprite in the body's pixel scale: crisp core, thin dark rim, small glow. */
+export function renderEye(form: Form, shape: EyeShape): Sprite {
+  const e = form.eyes
   const scale = 1 / (1 - form.glow.reach)
-  const r = (glow.radius / scale) * (form.size / 2)
-  const size = Math.ceil(r * 4) | 1
-  const [core, outer] = [hex(colour(form, glow.core)), hex(colour(form, glow.glow))]
+  const r = (e.radius / scale) * (form.size / 2)
+  const size = Math.ceil(r * 3.2) | 1
+  const [core, glow, rim] = [e.core, e.glow, e.rim].map((c) => hex(colour(form, c))) as [Rgb, Rgb, Rgb]
+  const edge = 1.2 / r // about a pixel of anti-aliasing
+  const rimWidth = 0.14
   const rgba = new Uint8ClampedArray(size * size * 4)
   const c = size / 2
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
-      const d = glowDistance(shape, (i + 0.5 - c) / r, (j + 0.5 - c) / r)
-      const color = mix(core, outer, smoothstep(-0.4, 0.25, d))
-      const alpha = d < 0 ? 1 : Math.exp(-(d * d) / 0.32)
+      const d = eyeDistance(shape, (i + 0.5 - c) / r, (j + 0.5 - c) / r)
+      const inCore = 1 - smoothstep(-edge, edge, d)
+      const inRim = 1 - smoothstep(rimWidth - edge, rimWidth + edge, d)
+      const halo = e.glowAmount * Math.exp(-((Math.max(d - rimWidth, 0) / 0.35) ** 2))
+      let color: Rgb
+      let alpha: number
+      if (inCore > 0.001) {
+        color = mix(rim, mix(core, glow, smoothstep(-0.5, 0, d) * 0.5), inCore)
+        alpha = Math.max(inRim, inCore)
+      } else if (inRim > 0.001) {
+        color = rim
+        alpha = Math.max(inRim * 0.85, halo)
+      } else {
+        color = glow
+        alpha = halo
+      }
       const o = (j * size + i) * 4
       rgba[o] = color[0] * 255
       rgba[o + 1] = color[1] * 255
@@ -144,13 +154,9 @@ export function renderGlow(form: Form, glow: Pick<Glow, 'radius' | 'core' | 'glo
 
 export const EYE_SHAPES: EyeShape[] = ['open', 'closed', 'happy', 'sad']
 
-/** Every light Rascal's face uses: each eye shape, the nose and the smile. */
-export function faceSprites(form: Form) {
-  return {
-    eyes: Object.fromEntries(EYE_SHAPES.map((shape) => [shape, renderGlow(form, form.eyes, shape)])) as Record<EyeShape, Sprite>,
-    nose: renderGlow(form, form.eyes.nose),
-    mouth: renderGlow(form, form.eyes.mouth, 'smile'),
-  }
+/** Every eye shape Rascal uses. */
+export function eyeSprites(form: Form): Record<EyeShape, Sprite> {
+  return Object.fromEntries(EYE_SHAPES.map((shape) => [shape, renderEye(form, shape)])) as Record<EyeShape, Sprite>
 }
 
 /** One breath as frames, from phase 0 to just under 1; the board loops them. */
